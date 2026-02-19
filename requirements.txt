@@ -1,0 +1,11 @@
+Django>=5.0,<6.0
+djangorestframework
+psycopg2-binary
+pyjwt
+python-dotenv
+flake8
+isort
+pytest
+pytest-django
+pytest-cov
+drf-yasg
