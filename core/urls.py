@@ -1,9 +1,9 @@
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from .views import (
-    RegisterView, LoginView, LogoutView, ProfileView, DeleteUserView,
-    RoleViewSet, BusinessElementViewSet, AccessRoleRuleViewSet
-)
+
+from .views import (AccessRoleRuleViewSet, BusinessElementViewSet,
+                    DeleteUserView, LoginView, LogoutView, ProfileView,
+                    RegisterView, RoleViewSet)
 
 router = DefaultRouter()
 router.register(r'roles', RoleViewSet)
@@ -16,7 +16,7 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('profile/', ProfileView.as_view(), name='profile'),
     path('delete/', DeleteUserView.as_view(), name='delete_account'),
-    
+
     # Admin API
     path('admin/', include(router.urls)),
 ]

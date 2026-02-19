@@ -1,6 +1,8 @@
-from rest_framework import serializers
 from django.contrib.auth import authenticate
-from .models import User, Role, BusinessElement, AccessRoleRule
+from rest_framework import serializers
+
+from .models import AccessRoleRule, BusinessElement, Role, User
+
 
 class RoleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -23,7 +25,7 @@ class AccessRoleRuleSerializer(serializers.ModelSerializer):
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
     password_confirm = serializers.CharField(write_only=True)
-    
+
     # Optional: Allow selecting a role for demo purposes, or default to 'user'
     role = serializers.CharField(required=False, default='user')
 
@@ -39,7 +41,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop('password_confirm')
         role_name = validated_data.pop('role', 'user')
-        
+
         user = User.objects.create_user(
             email=validated_data['email'],
             password=validated_data['password'],
@@ -47,19 +49,19 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             last_name=validated_data.get('last_name', ''),
             patronymic=validated_data.get('patronymic', '')
         )
-        
+
         # Assign role
         role, _ = Role.objects.get_or_create(name=role_name)
         user.role = role
         user.save()
-        
+
         return user
 
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
-    
+
 class UserSerializer(serializers.ModelSerializer):
     role = serializers.StringRelatedField()
     class Meta:

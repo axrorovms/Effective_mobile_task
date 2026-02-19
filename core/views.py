@@ -1,15 +1,16 @@
-from rest_framework import status, views, permissions, generics, viewsets
-from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.response import Response
 from django.contrib.auth import authenticate
 from drf_yasg.utils import swagger_auto_schema
-from .serializers import (
-    UserRegistrationSerializer, LoginSerializer, UserSerializer,
-    RoleSerializer, BusinessElementSerializer, AccessRoleRuleSerializer
-)
+from rest_framework import generics, permissions, status, views, viewsets
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.response import Response
+
 from .authentication import generate_access_token
-from .models import User, Role, BusinessElement, AccessRoleRule
+from .models import AccessRoleRule, BusinessElement, Role, User
 from .permissions import IsAdminRole
+from .serializers import (AccessRoleRuleSerializer, BusinessElementSerializer,
+                          LoginSerializer, RoleSerializer,
+                          UserRegistrationSerializer, UserSerializer)
+
 
 class RegisterView(views.APIView):
     permission_classes = [permissions.AllowAny]
@@ -39,12 +40,12 @@ class LoginView(views.APIView):
         if serializer.is_valid():
             email = serializer.validated_data['email']
             password = serializer.validated_data['password']
-            
+
             # We need to manually authenticate because we have a custom user model
-            # and might not be using the standard backend fully, but authenticate() 
+            # and might not be using the standard backend fully, but authenticate()
             # should work if USERNAME_FIELD is email.
             user = authenticate(request, username=email, password=password)
-            
+
             if user and user.is_active:
                 token = generate_access_token(user)
                 return Response({
@@ -67,7 +68,7 @@ class LogoutView(views.APIView):
 class ProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     parser_classes = (FormParser, MultiPartParser)
-    
+
     # We expect request.user to be set by Middleware or Authentication class
     def get_object(self):
         return self.request.user
@@ -81,7 +82,7 @@ class DeleteUserView(views.APIView):
         user = request.user
         if not user or not user.is_authenticated:
              return Response({"error": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
-             
+
         user.is_active = False
         user.save()
         return Response({"message": "Account deleted (soft delete)"}, status=status.HTTP_204_NO_CONTENT)

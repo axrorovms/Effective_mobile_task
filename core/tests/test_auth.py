@@ -2,7 +2,9 @@ import pytest
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient
-from core.models import User, Role
+
+from core.models import Role, User
+
 
 @pytest.mark.django_db
 class TestAuthentication:
@@ -26,11 +28,11 @@ class TestAuthentication:
     def test_login(self):
         # Create user first
         User.objects.create_user(
-            email=self.user_data['email'], 
+            email=self.user_data['email'],
             password=self.user_data['password'],
             role=self.role_user
         )
-        
+
         url = reverse('login')
         response = self.client.post(url, {
             'email': self.user_data['email'],
@@ -49,7 +51,7 @@ class TestAuthentication:
 
     def test_access_protected_route_without_token(self):
         # Profile is protected (needs auth) - actually ProfileView uses RetrieveUpdateAPIView.
-        # But we set permission logic? Views default permission is AllowAny?? 
+        # But we set permission logic? Views default permission is AllowAny??
         # Ah, Register and Login are AllowAny. ProfileView?
         # ProfileView didn't specify permissions explicitly, default is usually AllowAny if not set in settings.
         # But we added generic generics.RetrieveUpdateAPIView.
@@ -61,22 +63,22 @@ class TestAuthentication:
 
     def test_soft_delete(self):
         user = User.objects.create_user(
-            email='todelete@example.com', 
+            email='todelete@example.com',
             password='pass',
             role=self.role_user
         )
         # Login to get token
         token_resp = self.client.post(reverse('login'), {'email': 'todelete@example.com', 'password': 'pass'})
         token = token_resp.data['token']
-        
+
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + token)
         url = reverse('delete_account')
         response = self.client.delete(url)
         assert response.status_code == status.HTTP_204_NO_CONTENT
-        
+
         user.refresh_from_db()
         assert user.is_active is False
-        
+
         # Try login again
         login_resp = self.client.post(reverse('login'), {'email': 'todelete@example.com', 'password': 'pass'})
         assert login_resp.status_code == status.HTTP_401_UNAUTHORIZED

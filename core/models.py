@@ -1,5 +1,5 @@
-from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
@@ -32,16 +32,16 @@ class AccessRoleRule(models.Model):
     """
     role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name='access_rules')
     resource = models.ForeignKey(BusinessElement, on_delete=models.CASCADE, related_name='access_rules')
-    
+
     # Permissions
     can_read = models.BooleanField(default=False, help_text="Can read own objects")
     can_read_all = models.BooleanField(default=False, help_text="Can read all objects")
-    
+
     can_create = models.BooleanField(default=False)
-    
+
     can_update = models.BooleanField(default=False, help_text="Can update own objects")
     can_update_all = models.BooleanField(default=False, help_text="Can update all objects")
-    
+
     can_delete = models.BooleanField(default=False, help_text="Can delete own objects")
     can_delete_all = models.BooleanField(default=False, help_text="Can delete all objects")
 
@@ -72,20 +72,20 @@ class UserManager(BaseUserManager):
         # We will set is_staff=True, is_superuser=True just for django compat if we used PermissionsMixin,
         # but here we aren't using PermissionsMixin.
         # We'll just ensure they have a role called 'admin'.
-        
-        # This might fail if 'admin' role doesn't exist yet. 
+
+        # This might fail if 'admin' role doesn't exist yet.
         # For bootstrapping, we can create it or handle it in specific management command.
         # Given the requirements, standard createsuperuser might not be the primary way to create admins.
         # But to be safe:
         extra_fields.setdefault('is_active', True)
-        
+
         # Try to get or create admin role
         try:
             role, created = Role.objects.get_or_create(name='admin')
             extra_fields['role'] = role
         except Exception:
-            pass # DB usage might not be ready if migrating ?? 
-            
+            pass # DB usage might not be ready if migrating ??
+
         return self.create_user(email, password, **extra_fields)
 
 
@@ -98,15 +98,15 @@ class User(AbstractBaseUser):
     first_name = models.CharField(max_length=30, blank=True)
     last_name = models.CharField(max_length=30, blank=True)
     patronymic = models.CharField(max_length=30, blank=True)
-    
+
     role = models.ForeignKey(Role, on_delete=models.PROTECT, null=True, blank=True, related_name='users')
-    
+
     is_active = models.BooleanField(default=True)
-    # is_staff is needed for Django Admin login if we were using it, 
-    # but since we are replacing auth system, we might not strictly need it 
+    # is_staff is needed for Django Admin login if we were using it,
+    # but since we are replacing auth system, we might not strictly need it
     # unless we use Django's default admin for the "User" model management.
     # Let's add it for compatibility / ease of debugging.
-    is_staff = models.BooleanField(default=False) 
+    is_staff = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
