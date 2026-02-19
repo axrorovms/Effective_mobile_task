@@ -50,10 +50,12 @@ class TestAuthentication:
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     def test_access_protected_route_without_token(self):
-        # Profile is protected (needs auth) - actually ProfileView uses RetrieveUpdateAPIView.
+        # Profile is protected (needs auth) - actually ProfileView uses
+        # RetrieveUpdateAPIView.
         # But we set permission logic? Views default permission is AllowAny??
         # Ah, Register and Login are AllowAny. ProfileView?
-        # ProfileView didn't specify permissions explicitly, default is usually AllowAny if not set in settings.
+        # ProfileView didn't specify permissions explicitly, default is usually
+        # AllowAny if not set in settings.
         # But we added generic generics.RetrieveUpdateAPIView.
         # We need to ensure IsAuthenticated is default or set on ProfileView.
         # Let's check settings.py REST_FRAMEWORK settings. Currently None!
@@ -68,7 +70,10 @@ class TestAuthentication:
             role=self.role_user
         )
         # Login to get token
-        token_resp = self.client.post(reverse('login'), {'email': 'todelete@example.com', 'password': 'pass'})
+        token_resp = self.client.post(
+            reverse('login'),
+            {'email': 'todelete@example.com', 'password': 'pass'}
+        )
         token = token_resp.data['token']
 
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + token)
@@ -80,5 +85,8 @@ class TestAuthentication:
         assert user.is_active is False
 
         # Try login again
-        login_resp = self.client.post(reverse('login'), {'email': 'todelete@example.com', 'password': 'pass'})
+        login_resp = self.client.post(
+            reverse('login'),
+            {'email': 'todelete@example.com', 'password': 'pass'}
+        )
         assert login_resp.status_code == status.HTTP_401_UNAUTHORIZED

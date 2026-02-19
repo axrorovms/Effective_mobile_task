@@ -26,12 +26,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-h@wapq8l7wcata5=i-k37%$g*hl6ku@71o8i*o#6vsic+$n&&9')
+SECRET_KEY = os.getenv(
+    'SECRET_KEY',
+    'django-insecure-h@wapq8l7wcata5=i-k37%$g*hl6ku@71o8i*o#6vsic+$n&&9'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = os.getenv(
+    'ALLOWED_HOSTS', 'localhost,127.0.0.1'
+).split(',')
 
 
 # Application definition
@@ -62,7 +67,8 @@ MIDDLEWARE = [
     # Standard Auth
     'django.contrib.auth.middleware.AuthenticationMiddleware',
 
-    # Custom JWT Middleware (Must be after AuthenticationMiddleware to override request.user if token present)
+    # Custom JWT Middleware
+    # (Must be after AuthenticationMiddleware to override request.user if token present)
     'core.middleware.JWTAuthenticationMiddleware',
 
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -117,16 +123,20 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        'NAME': 'django.contrib.auth.password_validation.'
+                'UserAttributeSimilarityValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'NAME': 'django.contrib.auth.password_validation.'
+                'MinimumLengthValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        'NAME': 'django.contrib.auth.password_validation.'
+                'CommonPasswordValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        'NAME': 'django.contrib.auth.password_validation.'
+                'NumericPasswordValidator',
     },
 ]
 

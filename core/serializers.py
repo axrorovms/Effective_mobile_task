@@ -1,4 +1,4 @@
-from django.contrib.auth import authenticate
+
 from rest_framework import serializers
 
 from .models import AccessRoleRule, BusinessElement, Role, User
@@ -9,10 +9,12 @@ class RoleSerializer(serializers.ModelSerializer):
         model = Role
         fields = '__all__'
 
+
 class BusinessElementSerializer(serializers.ModelSerializer):
     class Meta:
         model = BusinessElement
         fields = '__all__'
+
 
 class AccessRoleRuleSerializer(serializers.ModelSerializer):
     role_name = serializers.ReadOnlyField(source='role.name')
@@ -21,6 +23,7 @@ class AccessRoleRuleSerializer(serializers.ModelSerializer):
     class Meta:
         model = AccessRoleRule
         fields = '__all__'
+
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -31,7 +34,10 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('email', 'first_name', 'last_name', 'patronymic', 'password', 'password_confirm', 'role')
+        fields = (
+            'email', 'first_name', 'last_name', 'patronymic',
+            'password', 'password_confirm', 'role'
+        )
 
     def validate(self, data):
         if data['password'] != data['password_confirm']:
@@ -62,8 +68,13 @@ class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
 
+
 class UserSerializer(serializers.ModelSerializer):
     role = serializers.StringRelatedField()
+
     class Meta:
         model = User
-        fields = ('id', 'email', 'first_name', 'last_name', 'patronymic', 'role', 'is_active')
+        fields = (
+            'id', 'email', 'first_name', 'last_name',
+            'patronymic', 'role', 'is_active'
+        )

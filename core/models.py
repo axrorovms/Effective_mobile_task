@@ -19,7 +19,11 @@ class BusinessElement(models.Model):
     BusinessElement represents a resource or object in the system
     that needs access control (e.g., orders, products).
     """
-    key = models.CharField(max_length=50, unique=True, help_text="Unique key to identify the resource in code")
+    key = models.CharField(
+        max_length=50,
+        unique=True,
+        help_text="Unique key to identify the resource in code"
+    )
     description = models.TextField(blank=True)
 
     def __str__(self):
@@ -30,20 +34,40 @@ class AccessRoleRule(models.Model):
     """
     AccessRoleRule defines what a specific Role can do with a specific BusinessElement.
     """
-    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name='access_rules')
-    resource = models.ForeignKey(BusinessElement, on_delete=models.CASCADE, related_name='access_rules')
+    role = models.ForeignKey(
+        Role,
+        on_delete=models.CASCADE,
+        related_name='access_rules'
+    )
+    resource = models.ForeignKey(
+        BusinessElement,
+        on_delete=models.CASCADE,
+        related_name='access_rules'
+    )
 
     # Permissions
-    can_read = models.BooleanField(default=False, help_text="Can read own objects")
-    can_read_all = models.BooleanField(default=False, help_text="Can read all objects")
+    can_read = models.BooleanField(
+        default=False, help_text="Can read own objects"
+    )
+    can_read_all = models.BooleanField(
+        default=False, help_text="Can read all objects"
+    )
 
     can_create = models.BooleanField(default=False)
 
-    can_update = models.BooleanField(default=False, help_text="Can update own objects")
-    can_update_all = models.BooleanField(default=False, help_text="Can update all objects")
+    can_update = models.BooleanField(
+        default=False, help_text="Can update own objects"
+    )
+    can_update_all = models.BooleanField(
+        default=False, help_text="Can update all objects"
+    )
 
-    can_delete = models.BooleanField(default=False, help_text="Can delete own objects")
-    can_delete_all = models.BooleanField(default=False, help_text="Can delete all objects")
+    can_delete = models.BooleanField(
+        default=False, help_text="Can delete own objects"
+    )
+    can_delete_all = models.BooleanField(
+        default=False, help_text="Can delete all objects"
+    )
 
     class Meta:
         unique_together = ('role', 'resource')
@@ -67,15 +91,17 @@ class UserManager(BaseUserManager):
 
     def create_superuser(self, email, password=None, **extra_fields):
         # We need a default role for superuser or handle it logically
-        # For now, let's assume the user must provide a role or we set a default if available
+        # For now, let's assume the user must provide a role or we set a
+        # default if available
         # But commonly createsuperuser doesn't ask for FKs easily without custom input.
-        # We will set is_staff=True, is_superuser=True just for django compat if we used PermissionsMixin,
-        # but here we aren't using PermissionsMixin.
+        # We will set is_staff=True, is_superuser=True just for django compat
+        # if we used PermissionsMixin, but here we aren't using PermissionsMixin.
         # We'll just ensure they have a role called 'admin'.
 
         # This might fail if 'admin' role doesn't exist yet.
-        # For bootstrapping, we can create it or handle it in specific management command.
-        # Given the requirements, standard createsuperuser might not be the primary way to create admins.
+        # For bootstrapping, we can create it or handle it in specific
+        # management command. Given the requirements, standard createsuperuser
+        # might not be the primary way to create admins.
         # But to be safe:
         extra_fields.setdefault('is_active', True)
 
@@ -84,7 +110,7 @@ class UserManager(BaseUserManager):
             role, created = Role.objects.get_or_create(name='admin')
             extra_fields['role'] = role
         except Exception:
-            pass # DB usage might not be ready if migrating ??
+            pass  # DB usage might not be ready if migrating ??
 
         return self.create_user(email, password, **extra_fields)
 
@@ -99,7 +125,13 @@ class User(AbstractBaseUser):
     last_name = models.CharField(max_length=30, blank=True)
     patronymic = models.CharField(max_length=30, blank=True)
 
-    role = models.ForeignKey(Role, on_delete=models.PROTECT, null=True, blank=True, related_name='users')
+    role = models.ForeignKey(
+        Role,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='users'
+    )
 
     is_active = models.BooleanField(default=True)
     # is_staff is needed for Django Admin login if we were using it,

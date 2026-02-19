@@ -46,12 +46,20 @@ class TestAuthorization:
         )
 
         # Create Users
-        self.admin_user = User.objects.create_user('admin@test.com', 'pass', role=self.admin_role)
-        self.manager_user = User.objects.create_user('manager@test.com', 'pass', role=self.manager_role)
-        self.normal_user = User.objects.create_user('user@test.com', 'pass', role=self.user_role)
+        self.admin_user = User.objects.create_user(
+            'admin@test.com', 'pass', role=self.admin_role
+        )
+        self.manager_user = User.objects.create_user(
+            'manager@test.com', 'pass', role=self.manager_role
+        )
+        self.normal_user = User.objects.create_user(
+            'user@test.com', 'pass', role=self.user_role
+        )
 
     def get_token(self, email, password='pass'):
-        response = self.client.post(reverse('login'), {'email': email, 'password': password})
+        response = self.client.post(
+            reverse('login'), {'email': email, 'password': password}
+        )
         return response.data.get('token')
 
     def test_admin_access_all_orders(self):
@@ -82,24 +90,26 @@ class TestAuthorization:
 
         # Our mock data logic filters by owner_id.
         # Check that we don't get 500 or 403.
-        # We can't easily assert length as user ID might not match mock data ids (1 and 2),
-        # but the request should be successful.
+        # We can't easily assert length as user ID might not match mock data
+        # ids (1 and 2), but the request should be successful.
         assert isinstance(response.data, list)
 
     def test_user_can_create_order(self):
         token = self.get_token('user@test.com')
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + token)
 
-        url = reverse('orders-list') # POST to list creates
-        # StartMockViewSet doesn't implement create, but AccessRoleRule has can_create=True.
-        # If viewset handles create, it should pass permission check.
-        # RoleBasedPermission checks: if method == 'POST': return rule.can_create
-        # Since MockViewSet is ReadOnly mostly (or we didn't implement create in it), it might 405 Method Not Allowed.
+        url = reverse('orders-list')  # POST to list creates
+        # StartMockViewSet doesn't implement create, but AccessRoleRule has
+        # can_create=True. If viewset handles create, it should pass permission
+        # check. RoleBasedPermission checks: if method == 'POST': return
+        # rule.can_create. Since MockViewSet is ReadOnly mostly (or we didn't
+        # implement create in it), it might 405 Method Not Allowed.
         # BaseMockViewSet inherits ViewSet, which has no actions by default.
-        # We need to implement 'create' in BaseMockViewSet or OrderViewSet to test this fully.
+        # We need to implement 'create' in BaseMockViewSet or OrderViewSet to
+        # test this fully.
         # But RoleBasedPermission logic is being tested.
-        # If we send POST, Permission is checked BEFORE Method Not Allowed? Usually.
-        # Let's try.
+        # If we send POST, Permission is checked BEFORE Method Not Allowed?
+        # Usually. Let's try.
         response = self.client.post(url, {})
         # If permission allows, we might get 405 (if create not impl) or 201.
         # If permission denies, we get 403.
@@ -119,7 +129,7 @@ class TestAuthorization:
         token = self.get_token('user@test.com')
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + token)
 
-        url = reverse('orders-detail', args=[1]) # Mock ID 1
+        url = reverse('orders-detail', args=[1])  # Mock ID 1
         response = self.client.delete(url)
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
@@ -128,7 +138,8 @@ class TestAuthorization:
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + token)
 
         url = reverse('orders-detail', args=[1])
-        # BaseMockViewSet doesn't implement destroy/delete, but permission check happens first.
+        # BaseMockViewSet doesn't implement destroy/delete, but permission
+        # check happens first.
         # Admin has can_delete=True => NOT 403
         response = self.client.delete(url)
         assert response.status_code != status.HTTP_403_FORBIDDEN

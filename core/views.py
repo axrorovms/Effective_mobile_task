@@ -53,14 +53,17 @@ class LoginView(views.APIView):
                     "token": token,
                     "user": UserSerializer(user).data
                 })
-            return Response({"error": "Invalid credentials or inactive account"}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response(
+                {"error": "Invalid credentials or inactive account"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class LogoutView(views.APIView):
     # JWT is stateless, so logout is client-side (delete token).
     # We just return success.
-    @swagger_auto_schema(request_body=None) # Explicitly no body
+    @swagger_auto_schema(request_body=None)  # Explicitly no body
     def post(self, request):
         return Response({"message": "Logout successful (clear token on client)"})
 
@@ -74,18 +77,24 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
     def get_queryset(self):
-        return User.objects.none() # Not used
+        return User.objects.none()  # Not used
 
 
 class DeleteUserView(views.APIView):
     def delete(self, request):
         user = request.user
         if not user or not user.is_authenticated:
-             return Response({"error": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response(
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
 
         user.is_active = False
         user.save()
-        return Response({"message": "Account deleted (soft delete)"}, status=status.HTTP_204_NO_CONTENT)
+        return Response(
+            {"message": "Account deleted (soft delete)"},
+            status=status.HTTP_204_NO_CONTENT
+        )
 
 
 # Admin API
@@ -95,11 +104,13 @@ class RoleViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminRole]
     parser_classes = (FormParser, MultiPartParser)
 
+
 class BusinessElementViewSet(viewsets.ModelViewSet):
     queryset = BusinessElement.objects.all()
     serializer_class = BusinessElementSerializer
     permission_classes = [IsAdminRole]
     parser_classes = (FormParser, MultiPartParser)
+
 
 class AccessRoleRuleViewSet(viewsets.ModelViewSet):
     queryset = AccessRoleRule.objects.all()

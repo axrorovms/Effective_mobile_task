@@ -51,6 +51,6 @@ class JWTAuthentication(authentication.BaseAuthentication):
             raise exceptions.AuthenticationFailed('User not found')
 
         if not user.is_active:
-             raise exceptions.AuthenticationFailed('User is inactive')
+            raise exceptions.AuthenticationFailed('User is inactive')
 
         return (user, token)
